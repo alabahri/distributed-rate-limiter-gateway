@@ -1,0 +1,26 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  gateway:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      REDIS_ADDR: "redis:6379"
+      DEFAULT_ALGORITHM: "gcra"
+      DEFAULT_RATE_PER_SEC: "50"
+      DEFAULT_BURST: "100"
+      FAIL_MODE: "open"
+    depends_on:
+      redis:
+        condition: service_healthy
